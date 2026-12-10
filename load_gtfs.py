@@ -27,6 +27,10 @@ def to_int(value):
     return None if value == "" else int(value)
 
 
+def to_float(value):
+    return None if value == "" else float(value)
+
+
 def load_routes(cur, version_id, path):
     count = 0
     with open(path, newline="", encoding="utf-8-sig") as f:
@@ -78,6 +82,67 @@ def load_trips(cur, version_id, path):
     return len(rows)
 
 
+def load_stops(cur, version_id, path):
+    rows = []
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            lat = to_float(row["stop_lat"])
+            lon = to_float(row["stop_lon"])
+            rows.append((
+                version_id,
+                row["stop_id"],
+                blank_to_none(row["stop_code"]),
+                blank_to_none(row["stop_name"]),
+                to_int(row["location_type"]),
+                blank_to_none(row["parent_station"]),
+                blank_to_none(row["direction"]),
+                lon,
+                lat,
+            ))
+    cur.executemany(
+        """
+        INSERT INTO stops (version_id, stop_id, stop_code, stop_name,
+                           location_type, parent_station, direction, geom)
+        VALUES (%s, %s, %s, %s, %s, %s, %s,
+                CASE WHEN %s::float8 IS NULL OR %s::float8 IS NULL THEN NULL
+                     ELSE ST_SetSRID(ST_MakePoint(%s::float8, %s::float8), 4326) END)
+        """,
+        [r[:7] + (r[7], r[8], r[7], r[8]) for r in rows],
+    )
+    return len(rows)
+
+
+def to_seconds(value):
+    # GTFS times are "HH:MM:SS" and the hour can be 24 or more for trips
+    # that run past midnight, so store them as seconds since service-day start.
+    if value == "":
+        return None
+    h, m, s = value.strip().split(":")
+    return int(h) * 3600 + int(m) * 60 + int(s)
+
+
+def load_stop_times(cur, version_id, path):
+    count = 0
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        with cur.copy(
+            "COPY stop_times (version_id, trip_id, stop_sequence, stop_id, "
+            "arrival_s, departure_s, timepoint) FROM STDIN"
+        ) as copy:
+            for row in reader:
+                copy.write_row((
+                    version_id,
+                    row["trip_id"],
+                    int(row["stop_sequence"]),
+                    row["stop_id"],
+                    to_seconds(row["arrival_time"]),
+                    to_seconds(row["departure_time"]),
+                    to_int(row["timepoint"]),
+                ))
+                count += 1
+    return count
+
+
 def main():
     zip_hash = file_sha256("gtfs.zip")
     with psycopg.connect(DATABASE_URL) as conn:
@@ -100,6 +165,10 @@ def main():
             print(f"loaded version {version_id}: {n_routes} routes")
             n_trips = load_trips(cur, version_id, "gtfs/trips.txt")
             print(f"loaded {n_trips} trips")
+            n_stops = load_stops(cur, version_id, "gtfs/stops.txt")
+            print(f"loaded {n_stops} stops")
+            n_times = load_stop_times(cur, version_id, "gtfs/stop_times.txt")
+            print(f"loaded {n_times} stop times")
 
 
 main()
