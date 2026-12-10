@@ -1,0 +1,5 @@
+.env
+venv/
+gtfs.zip
+gtfs/
+__pycache__/
