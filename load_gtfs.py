@@ -53,6 +53,31 @@ def load_routes(cur, version_id, path):
     return count
 
 
+def load_trips(cur, version_id, path):
+    rows = []
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            rows.append((
+                version_id,
+                row["trip_id"],
+                row["route_id"],
+                row["service_id"],
+                to_int(row["direction_id"]),
+                blank_to_none(row["block_id"]),
+                blank_to_none(row["shape_id"]),
+                blank_to_none(row["trip_headsign"]),
+            ))
+    cur.executemany(
+        """
+        INSERT INTO trips (version_id, trip_id, route_id, service_id,
+                           direction_id, block_id, shape_id, trip_headsign)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+        """,
+        rows,
+    )
+    return len(rows)
+
+
 def main():
     zip_hash = file_sha256("gtfs.zip")
     with psycopg.connect(DATABASE_URL) as conn:
@@ -71,8 +96,10 @@ def main():
                 (zip_hash,),
             )
             version_id = cur.fetchone()[0]
-            n = load_routes(cur, version_id, "gtfs/routes.txt")
-            print(f"loaded version {version_id}: {n} routes")
+            n_routes = load_routes(cur, version_id, "gtfs/routes.txt")
+            print(f"loaded version {version_id}: {n_routes} routes")
+            n_trips = load_trips(cur, version_id, "gtfs/trips.txt")
+            print(f"loaded {n_trips} trips")
 
 
 main()
