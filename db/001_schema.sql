@@ -1,3 +1,5 @@
+CREATE EXTENSION IF NOT EXISTS postgis;
+
 CREATE TABLE schedule_version (
     version_id    serial PRIMARY KEY,
     loaded_at     timestamptz NOT NULL DEFAULT now(),
@@ -30,4 +32,29 @@ CREATE TABLE trips (
     trip_headsign  text,
     PRIMARY KEY (version_id, trip_id),
     FOREIGN KEY (version_id, route_id) REFERENCES routes (version_id, route_id)
+);
+
+CREATE TABLE stops (
+    version_id     integer NOT NULL REFERENCES schedule_version (version_id),
+    stop_id        text    NOT NULL,
+    stop_code      text,
+    stop_name      text,
+    location_type  integer,
+    parent_station text,
+    direction      text,
+    geom           geometry(Point, 4326),
+    PRIMARY KEY (version_id, stop_id)
+);
+CREATE INDEX stops_geom_idx ON stops USING gist (geom);
+
+CREATE TABLE stop_times (
+    version_id     integer NOT NULL,
+    trip_id        text    NOT NULL,
+    stop_sequence  integer NOT NULL,
+    stop_id        text    NOT NULL,
+    arrival_s      integer,
+    departure_s    integer,
+    timepoint      integer,
+    PRIMARY KEY (version_id, trip_id, stop_sequence),
+    FOREIGN KEY (version_id, trip_id) REFERENCES trips (version_id, trip_id)
 );
