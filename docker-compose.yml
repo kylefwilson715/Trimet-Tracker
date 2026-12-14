@@ -9,6 +9,22 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trimet -d trimet"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  poller:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://trimet:trimet@db:5432/trimet
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   pgdata:
