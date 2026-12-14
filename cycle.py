@@ -44,14 +44,14 @@ def run_cycle(conn):
                 continue
             vehicles.append({**v, "service_date": service_date})
 
-        progress = store.load_progress(cur, vehicles)
+        progress = store.load_progress(cur, vehicles, now)
         seqs = store.schedule_sequences(cur, version_id, {v["trip_id"] for v in vehicles})
         delays = freeze.delays_by_trip(updates)
 
         arrivals, progress_writes, counts = freeze.plan_updates(
             vehicles, progress, delays, seqs, MAX_PROGRESS_AGE_S
         )
-        store.write_updates(cur, version_id, arrivals, progress_writes)
+        store.write_updates(cur, version_id, arrivals, progress_writes, now)
     conn.commit()
 
     stats.update(counts)
