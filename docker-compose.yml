@@ -37,5 +37,18 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  api:
+    build: .
+    command: ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "app:app"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://trimet:trimet@db:5432/trimet
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   pgdata:

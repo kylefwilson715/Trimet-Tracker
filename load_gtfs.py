@@ -153,6 +153,24 @@ def load_stop_times(cur, version_id, zf):
     return count
 
 
+def load_route_directions(cur, version_id, zf):
+    """TriMet's direction names. Optional: skipped if the zip doesn't have them."""
+    if "route_directions.txt" not in zf.namelist():
+        return 0
+    data = [
+        (version_id, r["route_id"], int(r["direction_id"]), blank_to_none(r.get("direction_name", "")))
+        for r in rows(zf, "route_directions.txt")
+    ]
+    cur.executemany(
+        """
+        INSERT INTO route_directions (version_id, route_id, direction_id, direction_name)
+        VALUES (%s, %s, %s, %s)
+        """,
+        data,
+    )
+    return len(data)
+
+
 def record_feed_info(cur, version_id, zf):
     """Copy the feed's own version label and date range, if it has them."""
     if "feed_info.txt" not in zf.namelist():
@@ -210,6 +228,7 @@ def load_zip(conn, zip_path):
                 n_trips = load_trips(cur, version_id, zf)
                 n_stops = load_stops(cur, version_id, zf)
                 n_times = load_stop_times(cur, version_id, zf)
+                load_route_directions(cur, version_id, zf)
     log.info(
         "loaded version %d: %d routes, %d trips, %d stops, %d stop times",
         version_id, n_routes, n_trips, n_stops, n_times,

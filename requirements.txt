@@ -3,3 +3,5 @@ python-dotenv
 gtfs-realtime-bindings
 psycopg[binary]
 tzdata
+flask
+gunicorn
