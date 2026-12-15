@@ -1,111 +1,129 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  --ink: #18202b;
+  --ink-soft: #4a5565;
+  --line: #cdd3dc;
+  --line-soft: #e5e9ef;
+  --ground: #f4f5f7;
+  --surface: #ffffff;
+  --accent: #1e40af;
+  --accent-soft: #eef2ff;
+  --late: #b4410c;
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--ground);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+* { box-sizing: border-box; }
+body { margin: 0; }
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+.site-header { background: var(--ink); color: #fff; }
+.site-header .inner { max-width: 520px; margin: 0 auto; padding: 18px 20px 20px; }
+.brand { font-size: 13px; font-weight: 500; color: #c9d1dc; letter-spacing: 0.02em; }
+.site-header h1 { margin: 6px 0 0; font: 700 24px/1.15 'Space Grotesk', sans-serif; }
+
+.page { max-width: 520px; margin: 0 auto; padding: 16px 20px 40px; }
+.find { display: flex; flex-direction: column; gap: 14px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.field label, .field legend, .fallback .label {
+  font-size: 12px; font-weight: 600; color: var(--ink-soft);
+  text-transform: uppercase; letter-spacing: 0.06em; padding: 0;
 }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
-body {
-  margin: 0;
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+select {
+  height: 46px; width: 100%; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); padding: 0 12px; font: 500 15px Inter, sans-serif; color: var(--ink);
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+.segmented {
+  display: flex; gap: 4px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; padding: 3px;
 }
+.segmented.stacked { flex-direction: column; }
+.segmented button {
+  min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--ink);
+  font: 500 14px Inter, sans-serif; padding: 8px 12px; text-align: left; cursor: pointer;
+}
+.segmented button[aria-pressed='true'] { background: var(--accent); color: #fff; font-weight: 600; }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+.card {
+  margin-top: 4px; background: var(--surface); border: 1px solid #dde2e9; border-radius: 16px;
+  padding: 20px; display: flex; flex-direction: column; gap: 12px;
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+.card.muted { color: var(--ink-soft); }
+.where { font-size: 13px; color: var(--ink-soft); }
+.headline { margin: 0; font: 700 27px/1.2 'Space Grotesk', sans-serif; }
+.headline.small { font-size: 23px; }
+.body { margin: 0; font-size: 17px; line-height: 1.45; }
+.late { color: var(--late); }
+.note {
+  margin: 0; background: var(--accent-soft); color: #1e3a8a; border-radius: 8px;
+  padding: 10px 12px; font-size: 14px; line-height: 1.35;
 }
-p {
-  margin: 0;
-}
+.fallback { background: var(--ground); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.fallback .body { font-size: 16px; }
+.footnote { font-size: 12px; line-height: 1.5; color: var(--ink-soft); border-top: 1px solid var(--line-soft); padding-top: 12px; }
+.message { color: var(--late); }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
+/* Navigation */
+.site-header .inner.wide, .page.wide { max-width: 1120px; }
+.topline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.site-header nav { display: flex; gap: 18px; font-size: 14px; }
+.site-header nav a { color: #c9d1dc; text-decoration: none; padding: 4px 0; }
+.site-header nav a[aria-current='page'] { color: #fff; font-weight: 600; border-bottom: 2px solid #fff; }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* Overview */
+.overview { display: flex; flex-direction: column; gap: 20px; }
+.ov-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.ov-top .field { min-width: 200px; }
+.ov-title { margin: 0; font: 700 32px/1.15 'Space Grotesk', sans-serif; }
+.segmented.wrap { flex-wrap: wrap; }
+.segmented.wrap button { text-align: center; }
+.tile {
+  background: var(--surface); border: 1px solid #dde2e9; border-radius: 14px; padding: 20px;
+  display: flex; flex-direction: column; gap: 6px; max-width: 360px;
+}
+.tile-label, .tile-sub { font-size: 14px; color: var(--ink-soft); }
+.tile-sub { font-size: 13px; }
+.tile-value { font: 700 40px 'Space Grotesk', sans-serif; }
+.ranking h3 { margin: 0 0 12px; font: 700 22px 'Space Grotesk', sans-serif; }
+.muted-text { color: var(--ink-soft); margin: 0; }
+.table-scroll { overflow-x: auto; }
+.t {
+  width: 100%; min-width: 560px; border-collapse: separate; border-spacing: 0; overflow: clip;
+  border: 1px solid #dde2e9; border-radius: 12px; background: var(--surface);
+}
+.t th, .t td { padding: 12px 16px; border-bottom: 1px solid var(--line-soft); font-size: 15px; text-align: left; }
+.t thead th {
+  background: var(--ground); font-size: 12px; font-weight: 600; color: var(--ink-soft);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.t tbody tr:last-child th, .t tbody tr:last-child td { border-bottom: 0; }
+.t tbody th { font-weight: 500; }
+.t .num { text-align: right; font-variant-numeric: tabular-nums; }
+.t .rank { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.t .strong { font-weight: 600; }
+.t .late { color: var(--late); }
+.t .early { color: #1e3a8a; }
+.route { display: flex; align-items: center; gap: 10px; }
+.badge {
+  min-width: 36px; height: 28px; padding: 0 8px; border-radius: 6px; background: var(--ink); color: #fff;
+  font: 700 14px 'Space Grotesk', sans-serif; display: inline-flex; align-items: center; justify-content: center;
+  white-space: nowrap;
+}
+.badge.max, .badge.streetcar, .badge.rail, .badge.tram { background: var(--accent); }
+p.footnote { margin: 0; }
+
+/* Phones: keep the numbers in view. Drop the rank column and the long
+   route name; the badge still says which route it is. */
+@media (max-width: 600px) {
+  .t { min-width: 0; }
+  .t th, .t td { padding: 10px 8px; font-size: 14px; }
+  .t .rank, .t thead th:first-child { display: none; }
+  .route > span:not(.badge) { display: none; }
+  .badge { max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+  .ov-title { font-size: 28px; }
 }
