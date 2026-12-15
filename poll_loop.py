@@ -24,14 +24,16 @@ def record_poll(connect_fn, ok, duration_ms, stats=None, error=None):
         with connect_fn() as conn:
             conn.execute(
                 """
-                INSERT INTO poll_log (ok, duration_ms, vehicles_used, stops_frozen, error)
-                VALUES (%s, %s, %s, %s, %s)
+                INSERT INTO poll_log
+                    (ok, duration_ms, vehicles_used, stops_frozen, not_in_schedule, error)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 """,
                 (
                     ok,
                     duration_ms,
                     stats["vehicles_used"] if stats else None,
                     stats["stops_frozen"] if stats else None,
+                    stats["not_in_schedule"] if stats else None,
                     error,
                 ),
             )
@@ -60,9 +62,9 @@ def run_loop(connect_fn, cycle_fn, interval_s, max_cycles=None, sleep=time.sleep
             ms = int((clock() - started) * 1000)
             record_poll(connect_fn, True, ms, stats=stats)
             log.info(
-                "ok %dms vehicles=%d advanced=%d frozen=%d stale=%d",
+                "ok %dms vehicles=%d advanced=%d frozen=%d stale=%d not_in_schedule=%d",
                 ms, stats["vehicles_used"], stats["advanced"],
-                stats["stops_frozen"], stats["stale"],
+                stats["stops_frozen"], stats["stale"], stats["not_in_schedule"],
             )
         except Exception as exc:
             ms = int((clock() - started) * 1000)

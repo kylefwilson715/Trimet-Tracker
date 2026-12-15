@@ -26,5 +26,16 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  loader:
+    build: .
+    command: ["python", "-u", "load_daily.py"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://trimet:trimet@db:5432/trimet
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   pgdata:

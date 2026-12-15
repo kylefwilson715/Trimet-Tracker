@@ -30,28 +30,32 @@ def load_progress(cur, vehicles, feed_now):
     return out
 
 
-def schedule_sequences(cur, version_id, trip_ids):
-    """{trip_id: [scheduled stop_sequence, ...]} in ascending order."""
-    trip_ids = list(trip_ids)
+def schedule_sequences(cur, trip_versions):
+    """{trip_id: [scheduled stop_sequence, ...]} in ascending order, each trip
+    read from its own schedule version ({trip_id: version_id})."""
     out = defaultdict(list)
-    if not trip_ids:
+    if not trip_versions:
         return out
+    trips = list(trip_versions)
+    versions = [trip_versions[t] for t in trips]
     cur.execute(
         """
-        SELECT trip_id, stop_sequence
-        FROM stop_times
-        WHERE version_id = %s AND trip_id = ANY(%s)
-        ORDER BY trip_id, stop_sequence
+        SELECT st.trip_id, st.stop_sequence
+        FROM stop_times st
+        JOIN unnest(%s::text[], %s::int[]) AS want(trip_id, version_id)
+          ON st.trip_id = want.trip_id AND st.version_id = want.version_id
+        ORDER BY st.trip_id, st.stop_sequence
         """,
-        (version_id, trip_ids),
+        (trips, versions),
     )
     for trip_id, seq in cur.fetchall():
         out[trip_id].append(seq)
     return out
 
 
-def write_updates(cur, version_id, arrivals, progress_writes, feed_now):
-    """Save frozen arrivals and trip progress.
+def write_updates(cur, trip_versions, arrivals, progress_writes, feed_now):
+    """Save frozen arrivals and trip progress. Each arrival is tagged with the
+    schedule version its trip was measured against ({trip_id: version_id}).
 
     Frozen arrivals are never overwritten (ON CONFLICT DO NOTHING), and a
     trip's progress can only move forward (GREATEST).
@@ -64,7 +68,7 @@ def write_updates(cur, version_id, arrivals, progress_writes, feed_now):
             VALUES (%s, %s, %s, %s, %s, %s)
             ON CONFLICT DO NOTHING
             """,
-            [(d, t, s, delay, version_id, vid) for d, t, s, delay, vid in arrivals],
+            [(d, t, s, delay, trip_versions[t], vid) for d, t, s, delay, vid in arrivals],
         )
     if progress_writes:
         cur.executemany(

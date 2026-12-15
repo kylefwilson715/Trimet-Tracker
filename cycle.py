@@ -29,8 +29,7 @@ def run_cycle(conn):
 
     stats = Counter(stale=n_stale, no_trip=n_no_trip)
     with conn.cursor() as cur:
-        version_id = schedule.current_version_id(cur)
-        spans = schedule.trip_spans(cur, version_id, {v["trip_id"] for v in kept})
+        spans = schedule.trip_spans(cur, {v["trip_id"] for v in kept})
 
         vehicles = []
         for v in kept:
@@ -38,20 +37,22 @@ def run_cycle(conn):
             if span is None:
                 stats["not_in_schedule"] += 1
                 continue
-            service_date = infer_service_date(now, span[0], span[1])
+            version_id, first_s, last_s = span
+            service_date = infer_service_date(now, first_s, last_s)
             if service_date is None:
                 stats["no_date_fits"] += 1
                 continue
-            vehicles.append({**v, "service_date": service_date})
+            vehicles.append({**v, "service_date": service_date, "version_id": version_id})
 
         progress = store.load_progress(cur, vehicles, now)
-        seqs = store.schedule_sequences(cur, version_id, {v["trip_id"] for v in vehicles})
+        trip_versions = {v["trip_id"]: v["version_id"] for v in vehicles}
+        seqs = store.schedule_sequences(cur, trip_versions)
         delays = freeze.delays_by_trip(updates)
 
         arrivals, progress_writes, counts = freeze.plan_updates(
             vehicles, progress, delays, seqs, MAX_PROGRESS_AGE_S
         )
-        store.write_updates(cur, version_id, arrivals, progress_writes, now)
+        store.write_updates(cur, trip_versions, arrivals, progress_writes, now)
     conn.commit()
 
     stats.update(counts)
